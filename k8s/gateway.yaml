@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gateway
+  namespace: smartcareer
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: gateway
+  template:
+    metadata:
+      labels:
+        app: gateway
+    spec:
+      containers:
+        - name: gateway
+          image: gateway:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: PROFILE_URL
+              value: http://profile-service.smartcareer.svc.cluster.local:4001
+            - name: TRENDS_URL
+              value: http://trends-service.smartcareer.svc.cluster.local:5001
+            - name: RECS_URL
+              value: http://recommendations-service.smartcareer.svc.cluster.local:5002
+            - name: ADAPTIVE_URL
+              value: http://adaptive-learning-service.smartcareer.svc.cluster.local:5003
+            - name: NOTIFY_URL
+              value: http://notifications-service.smartcareer.svc.cluster.local:4002
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gateway
+  namespace: smartcareer
+spec:
+  selector:
+    app: gateway
+  ports:
+    - port: 8080
+      targetPort: 8080
+      protocol: TCP
+      name: http

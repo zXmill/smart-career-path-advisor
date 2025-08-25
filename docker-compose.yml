@@ -1,0 +1,67 @@
+services:
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_BASE=http://localhost:8080
+      - NEXT_INTERNAL_API_BASE=http://gateway:8080
+      - NODE_ENV=development
+    depends_on:
+      - gateway
+
+  gateway:
+    build: ./gateway
+    ports:
+      - "8080:8080"
+    environment:
+      - PROFILE_URL=http://profile-service:4001
+      - TRENDS_URL=http://trends-service:5001
+      - RECS_URL=http://recommendations-service:5002
+      - ADAPTIVE_URL=http://adaptive-learning-service:5003
+      - NOTIFY_URL=http://notifications-service:4002
+    depends_on:
+      - profile-service
+      - trends-service
+      - recommendations-service
+      - adaptive-learning-service
+      - notifications-service
+
+  profile-service:
+    build: ./profile-service
+    ports:
+      - "4001:4001"
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/smartcareer
+    depends_on:
+      - mongo
+
+  notifications-service:
+    build: ./notifications-service
+    ports:
+      - "4002:4002"
+
+  trends-service:
+    build: ./trends-service
+    ports:
+      - "5001:5001"
+
+  recommendations-service:
+    build: ./recommendations-service
+    ports:
+      - "5002:5002"
+
+  adaptive-learning-service:
+    build: ./adaptive-learning-service
+    ports:
+      - "5003:5003"
+
+  mongo:
+    image: mongo:6
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+volumes:
+  mongo_data:
